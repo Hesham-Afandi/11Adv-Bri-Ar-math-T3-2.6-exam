@@ -157,7 +157,7 @@ const examData = {
                     answer: { ar: 'الاعتماد على حدود سابقة هو تعريف التكرارية', en: 'Dependence on previous terms is the definition of recursion' }
                 },
                 {
-                    q: { ar: 'إذا كانت a₁ = -3 و aₙ₊₁ = 4aₙ - 2، فإن الحد الثاني a₂ يساوي:', en: 'If a₁ = -3 and aₙ₊₁ = 4aₙ - 2, then the second term a₂ equals:' },
+                    q: { ar: 'إذا كانت a₁ = -3 و aₙ₁ = 4aₙ - 2، فإن الحد الثاني a₂ يساوي:', en: 'If a₁ = -3 and aₙ₊₁ = 4aₙ - 2, then the second term a₂ equals:' },
                     options: [
                         { ar: '-10', en: '-10' },
                         { ar: '-14', en: '-14' },
@@ -233,7 +233,7 @@ const examData = {
                     options: [
                         { ar: 'aₙ = aₙ₋₁ + d', en: 'aₙ = aₙ₋₁ + d' },
                         { ar: 'aₙ = r · aₙ₋₁', en: 'aₙ = r · aₙ₋₁' },
-                        { ar: 'aₙ = aₙ₋₁ + aₙ₋₂', en: 'aₙ = aₙ₋₁ + aₙ₋₂' },
+                        { ar: 'aₙ = aₙ₋₁ + aₙ₋₂', en: 'aₙ = a₋₁ + aₙ₋₂' },
                         { ar: 'aₙ = aₙ₋₁ × aₙ₋₂', en: 'aₙ = aₙ₋₁ × aₙ₋₂' }
                     ],
                     correct: 2,
@@ -449,22 +449,26 @@ function gradeExam() {
     
     let sec1 = 0, sec2 = 0, sec3 = 0, sec4 = 0;
     
-    for (let i = 1; i <= 16; i++) {
+    // ✅ FIXED: Loop from 0 to 15 instead of 1 to 16
+    for (let i = 0; i < 16; i++) {
         const selected = document.querySelector(`input[name="q${i}"]:checked`);
         const li = document.getElementById(`q-${i}`);
-        const isCorrect = selected && selected.value === correctAnswersLetters[i-1];
         
-        if (isCorrect) {
-            correctCount++;
-            li.classList.add('correct');
-            li.classList.remove('incorrect');
-            if (i <= 4) sec1++;
-            else if (i <= 8) sec2++;
-            else if (i <= 12) sec3++;
-            else sec4++;
-        } else {
-            li.classList.add('incorrect');
-            li.classList.remove('correct');
+        if (li) {
+            const isCorrect = selected && selected.value === correctAnswersLetters[i];
+            
+            if (isCorrect) {
+                correctCount++;
+                li.classList.add('correct');
+                li.classList.remove('incorrect');
+                if (i < 4) sec1++;
+                else if (i < 8) sec2++;
+                else if (i < 12) sec3++;
+                else sec4++;
+            } else {
+                li.classList.add('incorrect');
+                li.classList.remove('correct');
+            }
         }
     }
 
@@ -541,10 +545,11 @@ function sendResultsToEmail() {
     
     const correctAnswersLetters = ['b','b','a','c','b','b','a','c','b','c','b','b','b','b','a','a'];
     
-    for (let i = 1; i <= 16; i++) {
+    // ✅ FIXED: Loop from 0 to 15
+    for (let i = 0; i < 16; i++) {
         const sel = document.querySelector(`input[name="q${i}"]:checked`);
-        const isCorrect = sel && sel.value === correctAnswersLetters[i-1];
-        answersHTML += `<tr><td style="border:1px solid #e5e7eb; padding:6px;">${i}</td><td style="border:1px solid #e5e7eb; padding:6px;">${sel ? sel.value.toUpperCase() : '-'}</td><td style="border:1px solid #e5e7eb; padding:6px; color:${isCorrect ? 'green' : 'red'}">${isCorrect ? '✅ ' + (currentLang === 'ar' ? 'صحيح' : 'Correct') : '❌ ' + (currentLang === 'ar' ? 'خطأ' : 'Wrong')}</td></tr>`;
+        const isCorrect = sel && sel.value === correctAnswersLetters[i];
+        answersHTML += `<tr><td style="border:1px solid #e5e7eb; padding:6px;">${i + 1}</td><td style="border:1px solid #e5e7eb; padding:6px;">${sel ? sel.value.toUpperCase() : '-'}</td><td style="border:1px solid #e5e7eb; padding:6px; color:${isCorrect ? 'green' : 'red'}">${isCorrect ? '✅ ' + (currentLang === 'ar' ? 'صحيح' : 'Correct') : '❌ ' + (currentLang === 'ar' ? 'خطأ' : 'Wrong')}</td></tr>`;
     }
     answersHTML += '</table></div>';
 
